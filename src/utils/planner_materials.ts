@@ -1,3 +1,4 @@
+import { MaterialType } from "@/enums/MaterialType"
 import IFamilyForgeryMaterial from "@/interfaces/Materials/Forgery/IFamilyForgeryMaterial"
 
 export function addMaterialFromMatrix(necessary_materials: any[], materials: any, i: number, j: number) {
@@ -37,8 +38,17 @@ export function getInitialMaterialQuantity(initial_materials: any[], material_id
   return 0
 }
 
-export function getInvMaterialQuantity(inv_store: any, card_inv: any[], initial_materials: any[], material_id: string, necessary_quantity: number) {
-  const material = inv_store.getForgedInvMaterial(material_id)
+export function getInvMaterialQuantity(inv_store: any, card_inv: any[], initial_materials: any[], material_id: string, necessary_quantity: number, material_type: MaterialType) {
+  let material
+
+  switch (material_type) {
+    case (MaterialType.Ascention):
+      material = inv_store.getInvMaterial(material_id, material_type)
+      break
+    default:
+      material = inv_store.getForgedInvMaterial(material_id)
+  }
+
   const card_inv_material = card_inv.find(card_material => card_material.id === material?.id)
   const initial_material = initial_materials.find(initial_material => initial_material.id === material?.id)
 
