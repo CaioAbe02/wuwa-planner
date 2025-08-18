@@ -101,6 +101,9 @@ import {
 } from '@/utils/planner_materials'
 import { getWeaponIconUrl, getMaterialIconUrl, getIconUrl } from '@/utils/supabase'
 
+// enums
+import { MaterialType } from '@/enums/MaterialType'
+
 export default defineComponent({
   name: 'PlannerWeaponCard',
   props: {
@@ -158,7 +161,7 @@ export default defineComponent({
       }
 
       for (const material of this.necessary_materials) {
-        getInvMaterialQuantity(this.inventory_store, this.weapon_inv, this.initial_materials, material.id, material.quantity)
+        getInvMaterialQuantity(this.inventory_store, this.weapon_inv, this.initial_materials, material.id, material.quantity, material.type)
       }
 
       if (this.planner_weapon.visible) {
@@ -167,7 +170,7 @@ export default defineComponent({
         }
       }
 
-      this.inventory_store.updateMaterialsQuantity(this.materials_to_change, true)
+      this.inventory_store.updateMaterialsQuantity(this.materials_to_change, MaterialType.WeaponAndSkill, true)
 
       return this.necessary_materials
     },
