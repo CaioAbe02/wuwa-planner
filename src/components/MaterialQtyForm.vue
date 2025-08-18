@@ -38,6 +38,9 @@
 </template>
 
 <script lang="ts">
+// vue
+import { PropType } from 'vue'
+
 // stores
 import { useInventoryStore } from '@/stores/inventory'
 
@@ -46,17 +49,24 @@ import getRarityClass from '@/utils/rarity_class'
 import { getMaterialFileName } from '@/utils/planner_materials'
 import { getMaterialIconUrl } from '@/utils/supabase'
 
+// enums
+import { MaterialType } from '@/enums/MaterialType'
+
 export default defineComponent({
   name: 'MaterialQtyForm',
   props: {
     material_id: {
       type: String,
       required: true,
-    }
+    },
+    material_type: {
+      type: String as PropType<MaterialType>,
+      required: true,
+    },
   },
   setup(props) {
     const inventory_store = useInventoryStore()
-    const material = inventory_store.getInvMaterial(props.material_id)
+    const material = inventory_store.getInvMaterial(props.material_id, props.material_type)
     const material_qty = ref(material.quantity)
 
     return {
@@ -80,7 +90,7 @@ export default defineComponent({
 
       material_to_change[this.material.id] = this.material_qty
 
-      this.inventory_store.updateMaterialsQuantity(material_to_change, false)
+      this.inventory_store.updateMaterialsQuantity(material_to_change, this.material_type, false)
       this.inventory_store.resetForgedInventory()
       this.emitUpdates()
       this.emitCloseMaterialQtyForm()
