@@ -96,7 +96,10 @@ import { useInventoryStore } from '@/stores/inventory'
 // utils
 import getRarityClass from '@/utils/rarity_class'
 import { getMaterialFileName } from '@/utils/planner_materials'
-import { getMaterialIconUrl } from '@/utils/supabase';
+import { getMaterialIconUrl } from '@/utils/supabase'
+
+// enums
+import { MaterialType } from '@/enums/MaterialType'
 
 export default defineComponent({
   name: 'FamilyMaterialQtyForm',
@@ -111,10 +114,10 @@ export default defineComponent({
     const inventory_store = useInventoryStore()
 
     const material_family = family_material_store.getFamily(props.material_family_id)
-    const two_stars_material = inventory_store.getInvMaterial(material_family.two_stars.id)
-    const three_stars_material = inventory_store.getInvMaterial(material_family.three_stars.id)
-    const four_stars_material = inventory_store.getInvMaterial(material_family.four_stars.id)
-    const five_stars_material = inventory_store.getInvMaterial(material_family.five_stars.id)
+    const two_stars_material = inventory_store.getInvMaterial(material_family.two_stars.id, MaterialType.WeaponAndSkill)
+    const three_stars_material = inventory_store.getInvMaterial(material_family.three_stars.id, MaterialType.WeaponAndSkill)
+    const four_stars_material = inventory_store.getInvMaterial(material_family.four_stars.id, MaterialType.WeaponAndSkill)
+    const five_stars_material = inventory_store.getInvMaterial(material_family.five_stars.id, MaterialType.WeaponAndSkill)
     const two_stars_material_qty = ref(two_stars_material.quantity)
     const three_stars_material_qty = ref(three_stars_material.quantity)
     const four_stars_material_qty = ref(four_stars_material.quantity)
@@ -152,7 +155,7 @@ export default defineComponent({
       materials_to_change[this.five_stars_material.id] = this.five_stars_material_qty
 
 
-      this.inventory_store.updateMaterialsQuantity(materials_to_change, false)
+      this.inventory_store.updateMaterialsQuantity(materials_to_change, MaterialType.WeaponAndSkill, false)
       this.inventory_store.resetForgedInventory()
       this.emitUpdates()
       this.emitCloseFamilyMaterialQtyForm()
