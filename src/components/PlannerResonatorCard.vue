@@ -345,7 +345,7 @@ export default defineComponent({
         existing_material.show = true
       }
     },
-    selectMaterial(family_material_id: string, material_id: string) {
+    selectMaterial(family_material_id: string | null, material_id: string) {
       if (family_material_id) {
         this.$emit('emit_open_family_material_qty_form', family_material_id)
       }

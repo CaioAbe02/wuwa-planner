@@ -4,5 +4,5 @@ export default interface IMaterial {
   rarity: number,
   quantity: number,
   show: boolean,
-  family_id: string,
+  family_id: string | null,
 }

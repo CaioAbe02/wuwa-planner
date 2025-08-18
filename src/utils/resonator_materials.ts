@@ -11,7 +11,8 @@ export default function ResonatorMaterials(resonator: IResonator): IMaterial[] {
     {
       ...resonator.ascention_material,
       quantity: 0,
-      show: false
+      show: false,
+      family_id: null
     },
     {
       ...resonator.ascention_family_forgery_material?.two_stars,
