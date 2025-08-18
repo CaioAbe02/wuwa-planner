@@ -10,6 +10,7 @@
     <v-dialog width="auto" v-model="material_qty_form">
       <MaterialQtyForm
         :material_id="selected_material_id"
+        :material_type="selected_material_type"
         @close_material_qty_form="material_qty_form = false"
         @add_n_updates="refreshMaterials()"
       />
@@ -77,6 +78,7 @@ import { useResonatorStore } from '@/stores/resonator'
 import { useWeaponStore } from '@/stores/weapon'
 import { useInventoryStore } from '@/stores/inventory'
 import { usePlannerItemStore } from '@/stores/planner_item'
+import { MaterialType } from '@/enums/MaterialType'
 
 export default defineComponent({
   name: 'PlannerPage',
@@ -94,6 +96,7 @@ export default defineComponent({
       edit_planner_weapon: false,
       selected_family_material_id: '',
       selected_material_id: '',
+      selected_material_type: MaterialType.Ascention,
       selected_resonator_id: '',
       selected_weapon_id: '',
       n_updates: 0
@@ -143,11 +146,13 @@ export default defineComponent({
     openFamilyMaterialQtyForm(family_material_id: string) {
       this.selected_family_material_id = family_material_id
       this.selected_material_id = ''
+      this.selected_material_type = MaterialType.WeaponAndSkill
       this.material_family_qty_form = true
     },
-    openMaterialQtyForm(material_id: string) {
+    openMaterialQtyForm(material_id: string, material_type: MaterialType) {
       this.selected_material_id = material_id
       this.selected_family_material_id = ''
+      this.selected_material_type = material_type
       this.material_qty_form = true
     },
     openPlannerResonatorForm(resonator_id: string, edit_planner_resonator: boolean) {
