@@ -1,18 +1,27 @@
 import { defineStore } from 'pinia'
 import IInventoryMaterial from '@/interfaces/Materials/IInventoryMaterial'
 import { useMaterialStore } from './material'
+import { MaterialType } from '@/enums/MaterialType';
 
 export const useInventoryStore = defineStore('inventory', {
   state: () => {
     return {
+      ascention_materials_inv: [] as IInventoryMaterial[],
       inventory: [] as IInventoryMaterial[],
       forged_inventory: [] as IInventoryMaterial[]
     }
   },
   getters: {
     getInvMaterial(state) {
-      return (material_id: string) => {
-        const material = state.inventory.find((material) => material.id === material_id)
+      return (material_id: string, type: MaterialType) => {
+        let material
+        switch (type) {
+          case (MaterialType.Ascention):
+            material = state.ascention_materials_inv.find((material) => material.id === material_id)
+            break
+          default:
+            material = state.inventory.find((material) => material.id === material_id)
+        }
 
         if (material) {
           return material
@@ -29,7 +38,9 @@ export const useInventoryStore = defineStore('inventory', {
     setInventory() {
       const material_store  = useMaterialStore()
       const inventory_local: { id: string, quantity: number }[] = JSON.parse(localStorage.getItem('inventory') || '[]')
+      const ascention_materials_local: { id: string, quantity: number }[] = JSON.parse(localStorage.getItem('ascention_materials_inv') || '[]')
       const materials = material_store.materials
+      const ascention_materials = material_store.ascention_materials
 
       for (const material of materials) {
         const material_local = inventory_local.find(material_inv_local => material_inv_local.id === material.id)
@@ -41,6 +52,16 @@ export const useInventoryStore = defineStore('inventory', {
         this.inventory.push(inv_material)
       }
       this.forged_inventory = JSON.parse(JSON.stringify(this.inventory))
+
+      for (const ascention_material of ascention_materials) {
+        const ascention_material_local = ascention_materials_local.find(ascention_material_local_storage => ascention_material_local_storage.id === ascention_material.id)
+        this.ascention_materials_inv.push({
+          ...ascention_material,
+          quantity: ascention_material_local?.quantity || 0,
+          family_id: null
+        })
+        console.log(ascention_material.id, this.ascention_materials_inv)
+      }
     },
     updateMaterialQuantity(material_id: string, new_quantity: number, forged_inv: boolean) {
       let material
@@ -56,7 +77,7 @@ export const useInventoryStore = defineStore('inventory', {
         material.quantity = new_quantity
       }
     },
-    updateMaterialsQuantity(materials: object, forged_inv: boolean) {
+    updateMaterialsQuantity(materials: object, materials_type: MaterialType, forged_inv: boolean) {
       let material
 
       for (const [id, new_quantity] of Object.entries(materials)) {
@@ -64,7 +85,15 @@ export const useInventoryStore = defineStore('inventory', {
           material = this.forged_inventory.find(material => material.id === id)
         }
         else {
-          let inventory_local: { id: string, quantity: number }[] = JSON.parse(localStorage.getItem('inventory') || '[]')
+          let local_storage_name = ''
+          switch (materials_type) {
+            case (MaterialType.Ascention):
+              local_storage_name = 'ascention_materials_inv'
+              break
+            default:
+              local_storage_name = 'inventory'
+          }
+          let inventory_local: { id: string, quantity: number }[] = JSON.parse(localStorage.getItem(local_storage_name) || '[]')
 
           material = this.inventory.find(material => material.id === id)
           const material_local = inventory_local.find(material => material.id === id)
@@ -75,7 +104,7 @@ export const useInventoryStore = defineStore('inventory', {
           else {
             inventory_local.push({id: id, quantity: parseInt(new_quantity)})
           }
-          localStorage.setItem('inventory', JSON.stringify(inventory_local))
+          localStorage.setItem(local_storage_name, JSON.stringify(inventory_local))
 
         }
 
