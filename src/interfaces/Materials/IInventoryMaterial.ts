@@ -3,5 +3,5 @@ export default interface IMaterial {
   name: string,
   rarity: number,
   quantity: number,
-  family_id: string,
+  family_id: string | null,
 }
