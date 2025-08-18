@@ -109,13 +109,21 @@ export default defineComponent({
     const is_loading = ref(true)
 
     onBeforeMount(async () => {
-      await material_store.fetchMaterials()
-      await family_material_store.fetchFamilies()
-      await resonator_store.fetchResonators()
-      await weapons_store.fetchWeapons()
-      inventory_store.setInventory()
-      planner_item_store.fetchPlannerItems()
-      is_loading.value = false
+      is_loading.value = true
+      try {
+        await Promise.all([
+          family_material_store.fetchFamilies(),
+          resonator_store.fetchResonators(),
+          weapons_store.fetchWeapons(),
+          material_store.fetchMaterials(),
+        ])
+        inventory_store.setInventory()
+        planner_item_store.fetchPlannerItems()
+      } catch (error) {
+        console.error("Failed to fetch data:", error)
+      } finally {
+        is_loading.value = false
+      }
     })
 
     return {
