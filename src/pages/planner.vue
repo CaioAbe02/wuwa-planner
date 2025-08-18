@@ -116,6 +116,7 @@ export default defineComponent({
           resonator_store.fetchResonators(),
           weapons_store.fetchWeapons(),
           material_store.fetchMaterials(),
+          material_store.fetchAscentionMaterials(),
         ])
         inventory_store.setInventory()
         planner_item_store.fetchPlannerItems()
