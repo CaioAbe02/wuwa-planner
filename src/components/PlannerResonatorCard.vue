@@ -83,7 +83,7 @@
       <template v-for="necessary_material in necessary_materials" :key="necessary_material.id">
         <div v-if="necessary_material.show">
           <v-hover v-slot="{ isHovering, props: hoverProps }">
-            <v-sheet class="material_card d-flex flex-column align-center" v-bind="hoverProps" @click="selectMaterial(necessary_material.family_id, necessary_material.id)">
+            <v-sheet class="material_card d-flex flex-column align-center" v-bind="hoverProps" @click="selectMaterial(necessary_material.family_id, necessary_material.id, necessary_material.type)">
               <v-sheet class="rounded-t" :class="getRarityClass(necessary_material.rarity)">
                 <v-sheet class="forged_quantity d-flex text-caption px-1 rounded-be" v-if="getForgedMaterialQuantity(resonator_inv, necessary_material.id) > 0">
                   <v-img
@@ -160,6 +160,9 @@ import {
   getStatBonusIconUrl,
 } from '@/utils/supabase'
 
+// enums
+import { MaterialType } from '@/enums/MaterialType'
+
 export default defineComponent({
   name: 'PlannerResonatorCard',
   props: {
@@ -226,7 +229,7 @@ export default defineComponent({
       this.getSkillsMaterials()
 
       for (const material of this.necessary_materials) {
-        getInvMaterialQuantity(this.inventory_store, this.resonator_inv, this.initial_materials, material.id, material.quantity)
+        getInvMaterialQuantity(this.inventory_store, this.resonator_inv, this.initial_materials, material.id, material.quantity, material.type)
       }
 
       if (this.planner_resonator.visible) {
@@ -234,7 +237,7 @@ export default defineComponent({
           forgeMaterial(this.inventory_store, this.resonator_inv, this.family_material, this.materials_to_change, material.id)
         }
       }
-      this.inventory_store.updateMaterialsQuantity(this.materials_to_change, true)
+      this.inventory_store.updateMaterialsQuantity(this.materials_to_change, MaterialType.ResonatorAscention, true)
 
       return this.necessary_materials
     },
@@ -345,12 +348,12 @@ export default defineComponent({
         existing_material.show = true
       }
     },
-    selectMaterial(family_material_id: string | null, material_id: string) {
+    selectMaterial(family_material_id: string | null, material_id: string, material_type: MaterialType) {
       if (family_material_id) {
         this.$emit('emit_open_family_material_qty_form', family_material_id)
       }
       else {
-        this.$emit('emit_open_material_qty_form', material_id)
+        this.$emit('emit_open_material_qty_form', material_id, material_type)
       }
     },
     editPlannerResonator() {
