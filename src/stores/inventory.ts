@@ -54,13 +54,13 @@ export const useInventoryStore = defineStore('inventory', {
       this.forged_inventory = JSON.parse(JSON.stringify(this.inventory))
 
       for (const ascention_material of ascention_materials) {
-        const ascention_material_local = ascention_materials_local.find(ascention_material_local_storage => ascention_material_local_storage.id === ascention_material.id)
-        this.ascention_materials_inv.push({
+        const ascention_material_local = ascention_materials_local.find(ascention_material_local_storage => ascention_material_local_storage.id === String(ascention_material.id))
+        const inv_material: IInventoryMaterial = {
           ...ascention_material,
           quantity: ascention_material_local?.quantity || 0,
           family_id: null
-        })
-        console.log(ascention_material.id, this.ascention_materials_inv)
+        }
+        this.ascention_materials_inv.push(inv_material)
       }
     },
     updateMaterialQuantity(material_id: string, new_quantity: number, forged_inv: boolean) {
