@@ -81,7 +81,7 @@ import { usePlannerItemStore } from '@/stores/planner_item'
 
 // interfaces
 import IPlannerWeapon from '@/interfaces/Weapon/IPlannerWeapon'
-import IMaterial from '@/interfaces/Materials/IInventoryMaterial'
+import IMaterial from '@/interfaces/Materials/INecessaryMaterial'
 
 // utils
 import WeaponMaterials from '@/utils/weapon_materials'
@@ -187,7 +187,7 @@ export default defineComponent({
         }
       }
     },
-    selectMaterial(family_material_id: string, material_id: string) {
+    selectMaterial(family_material_id: string | null, material_id: string) {
       if (family_material_id) {
         this.$emit('emit_open_family_material_qty_form', family_material_id)
       }
