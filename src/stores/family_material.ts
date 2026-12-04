@@ -20,21 +20,20 @@ export const useFamilyMaterialStore = defineStore('family_material', {
   },
   actions: {
     async fetchFamilies() {
-      const { data } = await supabase
-      .from('family_material')
-      .select(`
-        *,
-        two_stars:materials!two_stars_id("*"),
-        three_stars:materials!three_stars_id("*"),
-        four_stars:materials!four_stars_id("*"),
-        five_stars:materials!five_stars_id("*")
-      `)
-      .returns<IFamilyForgeryMaterial[]>()
+      const { data, error } = await supabase
+        .from('family_material')
+        .select(`
+          id,name,two_stars_id,three_stars_id,four_stars_id,five_stars_id,
+          two_stars:materials!two_stars_id(id,name,rarity,family_id),
+          three_stars:materials!three_stars_id(id,name,rarity,family_id),
+          four_stars:materials!four_stars_id(id,name,rarity,family_id),
+          five_stars:materials!five_stars_id(id,name,rarity,family_id)
+        `)
+        .returns<IFamilyForgeryMaterial[]>()
 
-      if (data) {
-        this.families = data
-      }
-      return true
+      if (error) throw error
+
+      this.families = data ?? []
     },
   }
 })

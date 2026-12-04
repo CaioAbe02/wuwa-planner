@@ -20,31 +20,31 @@ export const useWeaponStore = defineStore('weapon_store', {
   },
   actions: {
     async fetchWeapons() {
-      const { data } = await supabase
-      .from('weapons')
-      .select(`
-        *,
-        ascention_family_forgery_material:family_material!ascention_family_forgery_material_id(
-          *,
-          two_stars:materials!two_stars_id("*"),
-          three_stars:materials!three_stars_id("*"),
-          four_stars:materials!four_stars_id("*"),
-          five_stars:materials!five_stars_id("*")
-        ),
-        ascention_family_forgery_material_2:family_material!ascention_family_forgery_material_2_id(
-          *,
-          two_stars:materials!two_stars_id("*"),
-          three_stars:materials!three_stars_id("*"),
-          four_stars:materials!four_stars_id("*"),
-          five_stars:materials!five_stars_id("*")
-        )
-      `)
-      .order('name')
-      .returns<IWeapon[]>()
+      const { data, error } = await supabase
+        .from('weapons')
+        .select(`
+          id,name,type,rarity,
+          ascention_family_forgery_material:family_material!ascention_family_forgery_material_id(
+            id,name,two_stars_id,three_stars_id,four_stars_id,five_stars_id,
+            two_stars:materials!two_stars_id(id,name,rarity,family_id),
+            three_stars:materials!three_stars_id(id,name,rarity,family_id),
+            four_stars:materials!four_stars_id(id,name,rarity,family_id),
+            five_stars:materials!five_stars_id(id,name,rarity,family_id)
+          ),
+          ascention_family_forgery_material_2:family_material!ascention_family_forgery_material_2_id(
+            id,name,two_stars_id,three_stars_id,four_stars_id,five_stars_id,
+            two_stars:materials!two_stars_id(id,name,rarity,family_id),
+            three_stars:materials!three_stars_id(id,name,rarity,family_id),
+            four_stars:materials!four_stars_id(id,name,rarity,family_id),
+            five_stars:materials!five_stars_id(id,name,rarity,family_id)
+          )
+        `)
+        .order('name')
+        .returns<IWeapon[]>()
 
-      if (data) {
-        this.weapons = data
-      }
+      if (error) throw error
+
+      this.weapons = data ?? []
     }
   }
 })

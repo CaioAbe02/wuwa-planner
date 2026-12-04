@@ -21,15 +21,15 @@ export const useResonatorStore = defineStore('resonator_store', {
   },
   actions: {
     async fetchResonators() {
-      const { data } = await supabase
-      .from('resonators_view')
-      .select('*')
-      .order('name')
-      .returns<IResonator[]>()
+      const { data, error } = await supabase
+        .from('resonators_view')
+        .select('id,name,rarity,element,resonator_ascention_material,ascention_material,ascention_family_forgery_material,forte_family_forgery_material,skill_upgrade_material,inherent_skills,stats_bonus')
+        .order('name')
+        .returns<IResonator[]>()
 
-      if (data) {
-        this.resonators = data
-      }
+      if (error) throw error
+
+      this.resonators = data ?? []
     }
   }
 })

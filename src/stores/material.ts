@@ -10,26 +10,24 @@ export const useMaterialStore = defineStore('material', {
   }),
   actions: {
     async fetchMaterials() {
-      const { data } = await supabase
-      .from('materials')
-      .select()
-      .returns<IForgeryMaterial[]>()
+      const { data, error } = await supabase
+        .from('materials')
+        .select('id,name,rarity,family_id')
+        .returns<IForgeryMaterial[]>()
 
-      if (data) {
-        this.materials = data
-      }
-      return true
+      if (error) throw error
+
+      this.materials = data ?? []
     },
     async fetchAscentionMaterials() {
-      const { data } = await supabase
-      .from('ascention_materials')
-      .select()
-      .returns<IAscentionMaterial[]>()
+      const { data, error } = await supabase
+        .from('ascention_materials')
+        .select('id,name,rarity')
+        .returns<IAscentionMaterial[]>()
 
-      if (data) {
-        this.ascention_materials = data
-      }
-      return true
+      if (error) throw error
+
+      this.ascention_materials = data ?? []
     }
   }
 })

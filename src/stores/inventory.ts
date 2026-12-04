@@ -41,27 +41,21 @@ export const useInventoryStore = defineStore('inventory', {
       const ascention_materials_local: { id: string, quantity: number }[] = JSON.parse(localStorage.getItem('ascention_materials_inv') || '[]')
       const materials = material_store.materials
       const ascention_materials = material_store.ascention_materials
+      const inventory_quantities = new Map(inventory_local.map(material => [material.id, material.quantity]))
+      const ascention_quantities = new Map(ascention_materials_local.map(material => [String(material.id), material.quantity]))
 
-      for (const material of materials) {
-        const material_local = inventory_local.find(material_inv_local => material_inv_local.id === material.id)
-        const inv_material: IInventoryMaterial = {
+      this.inventory = materials.map((material): IInventoryMaterial => ({
           ...material,
-          quantity: material_local?.quantity || 0,
-        }
+          quantity: inventory_quantities.get(material.id) ?? 0,
+        }))
 
-        this.inventory.push(inv_material)
-      }
-      this.forged_inventory = JSON.parse(JSON.stringify(this.inventory))
+      this.forged_inventory = this.inventory.map(material => ({ ...material }))
 
-      for (const ascention_material of ascention_materials) {
-        const ascention_material_local = ascention_materials_local.find(ascention_material_local_storage => ascention_material_local_storage.id === String(ascention_material.id))
-        const inv_material: IInventoryMaterial = {
+      this.ascention_materials_inv = ascention_materials.map((ascention_material): IInventoryMaterial => ({
           ...ascention_material,
-          quantity: ascention_material_local?.quantity || 0,
+          quantity: ascention_quantities.get(String(ascention_material.id)) ?? 0,
           family_id: null
-        }
-        this.ascention_materials_inv.push(inv_material)
-      }
+        }))
     },
     updateMaterialQuantity(material_id: string, new_quantity: number, forged_inv: boolean) {
       let material
