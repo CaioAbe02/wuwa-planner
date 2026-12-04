@@ -46,6 +46,7 @@ export const useMaterialStore = defineStore('material', {
       const { data, error } = await supabase
         .from('ascention_materials')
         .select('id,name,rarity')
+        .order('name')
         .returns<IAscentionMaterial[]>()
 
       if (error) throw error

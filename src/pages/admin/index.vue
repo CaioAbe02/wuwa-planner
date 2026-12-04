@@ -57,6 +57,23 @@
           </v-card-actions>
         </v-card>
       </v-col>
+      <v-col cols="12" sm="6" md="4">
+        <v-card class="admin-route-card h-100" to="/admin/resonators" hover>
+          <v-card-item>
+            <template #prepend>
+              <v-avatar color="primary" variant="tonal">
+                <v-icon icon="mdi-account-group" />
+              </v-avatar>
+            </template>
+            <v-card-title>Resonators</v-card-title>
+            <v-card-subtitle>Consultar e adicionar personagens e seus materiais.</v-card-subtitle>
+          </v-card-item>
+          <v-card-actions>
+            <v-spacer />
+            <v-icon icon="mdi-arrow-right" />
+          </v-card-actions>
+        </v-card>
+      </v-col>
     </v-row>
   </v-container>
 </template>
