@@ -7,6 +7,7 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    AdminHeader: typeof import('./components/AdminHeader.vue')['default']
     AppFooter: typeof import('./components/AppFooter.vue')['default']
     FamilyMaterialQtyForm: typeof import('./components/FamilyMaterialQtyForm.vue')['default']
     FamilyMaterialQuantityForm: typeof import('./components/FamilyMaterialQuantityForm.vue')['default']

@@ -1,0 +1,34 @@
+<template>
+  <v-container max-width="1100">
+    <div class="mb-6">
+      <p class="text-h4">Painel administrativo</p>
+      <p class="text-body-2 text-medium-emphasis">Gerencie os dados usados pelo planner.</p>
+    </div>
+
+    <v-row>
+      <v-col cols="12" sm="6" md="4">
+        <v-card class="admin-route-card h-100" to="/admin/materials" hover>
+          <v-card-item>
+            <template #prepend>
+              <v-avatar color="primary" variant="tonal">
+                <v-icon icon="mdi-package-variant-closed" />
+              </v-avatar>
+            </template>
+            <v-card-title>Materiais</v-card-title>
+            <v-card-subtitle>Consultar e adicionar materiais e imagens.</v-card-subtitle>
+          </v-card-item>
+          <v-card-actions>
+            <v-spacer />
+            <v-icon icon="mdi-arrow-right" />
+          </v-card-actions>
+        </v-card>
+      </v-col>
+    </v-row>
+  </v-container>
+</template>
+
+<style scoped>
+.admin-route-card {
+  cursor: pointer;
+}
+</style>

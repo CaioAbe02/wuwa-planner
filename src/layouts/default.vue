@@ -1,5 +1,6 @@
 <template>
   <v-app>
+    <AdminHeader />
     <v-main>
       <router-view />
     </v-main>
@@ -7,5 +8,5 @@
 </template>
 
 <script lang="ts" setup>
-  //
+import AdminHeader from '@/components/AdminHeader.vue'
 </script>
