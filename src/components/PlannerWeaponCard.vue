@@ -110,6 +110,10 @@ export default defineComponent({
     planner_weapon: {
       required: true,
       type: Object as ()=>IPlannerWeapon
+    },
+    refresh_version: {
+      required: true,
+      type: Number
     }
   },
   data() {
@@ -143,6 +147,11 @@ export default defineComponent({
   beforeMount() {
     this.getNecessaryMaterials()
   },
+  watch: {
+    refresh_version() {
+      this.getNecessaryMaterials()
+    },
+  },
   methods: {
     getRarityClass,
     addMaterialFromMatrix,
@@ -156,6 +165,14 @@ export default defineComponent({
     getMaterialIconUrl,
     getIconUrl,
     getNecessaryMaterials(): IMaterial[] {
+      this.weapon_inv = []
+      this.initial_materials = []
+      this.materials_to_change = {}
+      for (const material of this.necessary_materials) {
+        material.quantity = 0
+        material.show = false
+      }
+
       if (this.planner_weapon.ascention_level !== this.planner_weapon.new_ascention_level) {
         this.getAscentionMaterials()
       }

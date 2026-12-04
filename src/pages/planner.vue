@@ -50,8 +50,9 @@
       <template v-for="planner_item in planner_items">
         <PlannerResonatorCard
           v-if="planner_item.type === 0 && 'resonator_id' in planner_item"
-          :key="planner_item.resonator_id + '-' + n_updates"
+          :key="planner_item.resonator_id"
           :resonator_id="planner_item.resonator_id"
+          :refresh_version="n_updates"
           @emit_open_family_material_qty_form="openFamilyMaterialQtyForm"
           @emit_open_material_qty_form="openMaterialQtyForm"
           @emit_open_planner_resonator_form="openPlannerResonatorForm"
@@ -59,8 +60,9 @@
         />
         <PlannerWeaponCard
           v-else-if="planner_item.type === 1 && 'weapon_id' in planner_item"
-          :key="planner_item.weapon_id + '-' + n_updates"
+          :key="planner_item.weapon_id"
           :planner_weapon="planner_item"
+          :refresh_version="n_updates"
           @emit_open_family_material_qty_form="openFamilyMaterialQtyForm"
           @emit_open_material_qty_form="openMaterialQtyForm"
           @emit_open_planner_weapon_form="openPlannerWeaponForm"

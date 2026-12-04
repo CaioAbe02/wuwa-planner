@@ -169,6 +169,10 @@ export default defineComponent({
     resonator_id: {
       required: true,
       type: String
+    },
+    refresh_version: {
+      required: true,
+      type: Number
     }
   },
   data() {
@@ -199,6 +203,11 @@ export default defineComponent({
   beforeMount() {
     this.getNecessaryMaterials()
   },
+  watch: {
+    refresh_version() {
+      this.getNecessaryMaterials()
+    },
+  },
   methods: {
     getRarityClass,
     addMaterialFromMatrix,
@@ -217,6 +226,14 @@ export default defineComponent({
       return (`${stat_bonus.name} ${stat_bonus.value}`)
     },
     getNecessaryMaterials(): IMaterial[] {
+      this.resonator_inv = []
+      this.initial_materials = []
+      this.materials_to_change = {}
+      for (const material of this.necessary_materials) {
+        material.quantity = 0
+        material.show = false
+      }
+
       if (this.planner_resonator.ascention_level !== this.planner_resonator.new_ascention_level) {
         this.getAscentionMaterials()
       }
