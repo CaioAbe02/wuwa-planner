@@ -17,6 +17,21 @@
     </v-alert>
 
     <v-card>
+      <v-card-text class="d-flex align-center ga-4">
+        <v-text-field
+          v-model="search"
+          label="Buscar família ou material"
+          prepend-inner-icon="mdi-magnify"
+          variant="outlined"
+          density="compact"
+          hide-details
+          clearable
+          class="search-field"
+        />
+        <span class="text-body-2 text-medium-emphasis text-no-wrap">
+          {{ filteredFamilies.length }} famílias
+        </span>
+      </v-card-text>
       <v-progress-linear v-if="loading" indeterminate color="primary" />
       <v-table v-else>
         <thead>
@@ -29,7 +44,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="family in familyStore.families" :key="family.id">
+          <tr v-for="family in paginatedFamilies" :key="family.id">
             <td class="font-weight-medium">{{ family.name }}</td>
             <td v-for="material in getFamilyMaterials(family)" :key="material.id">
               <div class="d-flex align-center ga-2 py-2">
@@ -44,13 +59,26 @@
               </div>
             </td>
           </tr>
-          <tr v-if="familyStore.families.length === 0">
+          <tr v-if="filteredFamilies.length === 0">
             <td colspan="5" class="text-center text-medium-emphasis py-8">
-              Nenhuma família cadastrada.
+              {{ familyStore.families.length === 0 ? 'Nenhuma família cadastrada.' : 'Nenhuma família encontrada.' }}
             </td>
           </tr>
         </tbody>
       </v-table>
+      <v-card-actions v-if="filteredFamilies.length" class="flex-wrap ga-3 px-4">
+        <span class="text-body-2 text-medium-emphasis">
+          {{ familyRangeStart }}–{{ familyRangeEnd }} de {{ filteredFamilies.length }}
+        </span>
+        <v-spacer />
+        <v-pagination
+          v-if="familyPageCount > 1"
+          v-model="familyPage"
+          :length="familyPageCount"
+          :total-visible="5"
+          density="compact"
+        />
+      </v-card-actions>
     </v-card>
 
     <v-dialog v-model="dialog" max-width="560">
@@ -142,14 +170,38 @@ const materialStore = useMaterialStore()
 const loading = ref(true)
 const saving = ref(false)
 const dialog = ref(false)
+const search = ref('')
+const familyPage = ref(1)
+const familiesPerPage = 10
 const familyName = ref('')
 const formError = ref('')
 const pageError = ref('')
 const materialDrafts = ref<MaterialDraft[]>(createMaterialDrafts())
+const filteredFamilies = computed(() => {
+  const term = (search.value ?? '').trim().toLocaleLowerCase()
+  return familyStore.families.filter(family => {
+    const familyMaterials = getFamilyMaterials(family).map(material => material.name).join(' ')
+    return !term || `${family.name} ${familyMaterials}`.toLocaleLowerCase().includes(term)
+  })
+})
+const familyPageCount = computed(() => Math.max(1, Math.ceil(filteredFamilies.value.length / familiesPerPage)))
+const paginatedFamilies = computed(() => {
+  const start = (familyPage.value - 1) * familiesPerPage
+  return filteredFamilies.value.slice(start, start + familiesPerPage)
+})
+const familyRangeStart = computed(() => filteredFamilies.value.length ? ((familyPage.value - 1) * familiesPerPage) + 1 : 0)
+const familyRangeEnd = computed(() => Math.min(familyPage.value * familiesPerPage, filteredFamilies.value.length))
 const canSubmit = computed(() => Boolean(
   familyName.value.trim()
   && materialDrafts.value.every(draft => draft.name.trim() && draft.image)
 ))
+
+watch(search, () => {
+  familyPage.value = 1
+})
+watch(familyPageCount, pageCount => {
+  if (familyPage.value > pageCount) familyPage.value = pageCount
+})
 
 onMounted(async () => {
   try {
@@ -224,3 +276,9 @@ onBeforeUnmount(() => {
   }
 })
 </script>
+
+<style scoped>
+.search-field {
+  max-width: 420px;
+}
+</style>
