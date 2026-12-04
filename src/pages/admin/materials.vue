@@ -6,7 +6,6 @@
         <p class="text-body-2 text-medium-emphasis">Consulte e adicione materiais de forja.</p>
       </div>
       <div class="d-flex ga-2">
-        <v-btn to="/planner" variant="text" prepend-icon="mdi-arrow-left">Planner</v-btn>
         <v-btn color="primary" prepend-icon="mdi-plus" @click="dialog = true">Adicionar material</v-btn>
       </div>
     </div>
@@ -144,6 +143,7 @@ import { useFamilyMaterialStore } from '@/stores/family_material'
 import { useMaterialStore } from '@/stores/material'
 import getRarityClass from '@/utils/rarity_class'
 import { getMaterialIconUrl } from '@/utils/supabase'
+import { convertImageToWebp } from '@/utils/image'
 
 const materialStore = useMaterialStore()
 const familyStore = useFamilyMaterialStore()
@@ -213,7 +213,7 @@ async function addMaterial() {
   saving.value = true
   formError.value = ''
   try {
-    const image = await convertToWebp(imageFile.value)
+    const image = await convertImageToWebp(imageFile.value)
     await materialStore.addMaterial({
       name: name.value.trim(),
       rarity: rarity.value,
@@ -227,30 +227,6 @@ async function addMaterial() {
   }
 }
 
-async function convertToWebp(file: File): Promise<Blob> {
-  if (!file.type.startsWith('image/')) throw new Error('O arquivo selecionado não é uma imagem válida.')
-
-  const image = await createImageBitmap(file)
-  const maxDimension = 512
-  const scale = Math.min(1, maxDimension / Math.max(image.width, image.height))
-  const canvas = document.createElement('canvas')
-  canvas.width = Math.max(1, Math.round(image.width * scale))
-  canvas.height = Math.max(1, Math.round(image.height * scale))
-
-  const context = canvas.getContext('2d')
-  if (!context) {
-    image.close()
-    throw new Error('Não foi possível processar a imagem selecionada.')
-  }
-
-  context.drawImage(image, 0, 0, canvas.width, canvas.height)
-  image.close()
-
-  const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/webp', 0.9))
-  if (!blob || blob.type !== 'image/webp') throw new Error('Não foi possível converter a imagem para WebP.')
-
-  return blob
-}
 </script>
 
 <style scoped>

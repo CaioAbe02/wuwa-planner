@@ -35,5 +35,47 @@ export const useFamilyMaterialStore = defineStore('family_material', {
 
       this.families = data ?? []
     },
+    async createFamily(name: string, materials: {
+      twoStars: { name: string, image: Blob },
+      threeStars: { name: string, image: Blob },
+      fourStars: { name: string, image: Blob },
+      fiveStars: { name: string, image: Blob },
+    }) {
+      const entries = [materials.twoStars, materials.threeStars, materials.fourStars, materials.fiveStars]
+      const imagePaths: string[] = []
+      let familyId: string
+
+      try {
+        for (const material of entries) {
+          const imagePath = `${material.name.replaceAll(' ', '_')}.webp`
+          const { error: uploadError } = await supabase.storage
+            .from('materials')
+            .upload(imagePath, material.image, { contentType: 'image/webp' })
+
+          if (uploadError) throw uploadError
+          imagePaths.push(imagePath)
+        }
+
+        const { data, error } = await supabase.rpc('create_material_family_with_materials', {
+          p_family_name: name,
+          p_two_stars_name: materials.twoStars.name,
+          p_three_stars_name: materials.threeStars.name,
+          p_four_stars_name: materials.fourStars.name,
+          p_five_stars_name: materials.fiveStars.name,
+        }).returns<string>()
+
+        if (error) throw error
+        if (!data) throw new Error('O Supabase não retornou a família criada.')
+        familyId = data
+      } catch (error) {
+        if (imagePaths.length > 0) {
+          await supabase.storage.from('materials').remove(imagePaths)
+        }
+        throw error
+      }
+
+      await this.fetchFamilies()
+      return familyId
+    },
   }
 })

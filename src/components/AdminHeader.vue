@@ -1,11 +1,17 @@
 <template>
   <v-app-bar v-if="visible" color="surface" elevation="1">
     <v-app-bar-title class="flex-grow-0 mr-6">Admin</v-app-bar-title>
-    <v-btn to="/admin" prepend-icon="mdi-view-dashboard">
+    <v-btn to="/planner" prepend-icon="mdi-calendar-check">
+      Planner
+    </v-btn>
+    <v-btn to="/admin" exact prepend-icon="mdi-view-dashboard">
       Painel
     </v-btn>
     <v-btn to="/admin/materials" prepend-icon="mdi-package-variant-closed">
       Materiais
+    </v-btn>
+    <v-btn to="/admin/families" prepend-icon="mdi-family-tree">
+      Famílias
     </v-btn>
     <v-spacer />
     <span class="text-body-2 text-medium-emphasis mr-3 d-none d-sm-block">
