@@ -43,7 +43,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="material in filteredMaterials" :key="material.id">
+          <tr v-for="material in paginatedMaterials" :key="material.id">
             <td class="d-flex align-center ga-3 py-2">
               <v-img
                 :src="getMaterialIconUrl(material.name)"
@@ -69,6 +69,19 @@
           </tr>
         </tbody>
       </v-table>
+      <v-card-actions v-if="filteredMaterials.length" class="flex-wrap ga-3 px-4">
+        <span class="text-body-2 text-medium-emphasis">
+          {{ materialRangeStart }}–{{ materialRangeEnd }} de {{ filteredMaterials.length }}
+        </span>
+        <v-spacer />
+        <v-pagination
+          v-if="materialPageCount > 1"
+          v-model="materialPage"
+          :length="materialPageCount"
+          :total-visible="5"
+          density="compact"
+        />
+      </v-card-actions>
     </v-card>
 
     <v-dialog v-model="dialog" max-width="520">
@@ -151,6 +164,8 @@ const loading = ref(true)
 const saving = ref(false)
 const dialog = ref(false)
 const search = ref('')
+const materialPage = ref(1)
+const materialsPerPage = 10
 const name = ref('')
 const rarity = ref<number | null>(2)
 const familyId = ref<string | null>(null)
@@ -168,13 +183,27 @@ const formError = ref('')
 const familyOptions = computed(() => familyStore.families.map(({ id, name }) => ({ id, name })))
 const familyNames = computed(() => new Map(familyStore.families.map(family => [family.id, family.name])))
 const filteredMaterials = computed(() => {
-  const term = search.value.trim().toLocaleLowerCase()
+  const term = (search.value ?? '').trim().toLocaleLowerCase()
   return materialStore.materials.filter(material => {
     const familyName = material.family_id ? familyNames.value.get(material.family_id) ?? '' : ''
     return !term || `${material.name} ${familyName} ${material.id}`.toLocaleLowerCase().includes(term)
   })
 })
+const materialPageCount = computed(() => Math.max(1, Math.ceil(filteredMaterials.value.length / materialsPerPage)))
+const paginatedMaterials = computed(() => {
+  const start = (materialPage.value - 1) * materialsPerPage
+  return filteredMaterials.value.slice(start, start + materialsPerPage)
+})
+const materialRangeStart = computed(() => filteredMaterials.value.length ? ((materialPage.value - 1) * materialsPerPage) + 1 : 0)
+const materialRangeEnd = computed(() => Math.min(materialPage.value * materialsPerPage, filteredMaterials.value.length))
 const canSubmit = computed(() => name.value.trim().length > 0 && rarity.value !== null && imageFile.value !== null)
+
+watch(search, () => {
+  materialPage.value = 1
+})
+watch(materialPageCount, pageCount => {
+  if (materialPage.value > pageCount) materialPage.value = pageCount
+})
 
 watch(imageFile, (file) => {
   if (imagePreview.value) URL.revokeObjectURL(imagePreview.value)
