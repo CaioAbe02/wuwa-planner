@@ -74,127 +74,48 @@ export function getInvMaterialQuantity(inv_store: any, card_inv: any[], initial_
   }
 }
 
-export function updateMaterialsToChange(materials_to_change: any, material_id: string, new_quantity: number, forged_quantity: number, forge_multiplier: number) {
-  if (materials_to_change[material_id]) {
-    materials_to_change[material_id] += new_quantity - forged_quantity * forge_multiplier
-  }
-  else {
-    materials_to_change[material_id] = new_quantity - forged_quantity * forge_multiplier
-  }
-}
-
 export function forgeMaterial(inv_store: any, card_inv: any[], family_material: IFamilyForgeryMaterial[], materials_to_change: any, material_id: string) {
   const material = inv_store.getForgedInvMaterial(material_id)
-  let card_inv_material = card_inv.find(card_material => card_material.id === material?.id)
+  const card_inv_material = card_inv.find(card_material => card_material.id === material?.id)
 
-  if (material) {
-    const family = family_material.find(family => family.id === material.family_id)
-    let new_quantity = 0
-    let forge_quantity = 0
-    let forge_quantity2 = 0
-    let forge_quantity3 = 0
-    let forge_quantity4 = 0
+  if (!material || !card_inv_material) return
 
-    if (card_inv_material.quantity >= card_inv_material.necessary_quantity) {
-      new_quantity = card_inv_material.quantity - card_inv_material.necessary_quantity
-    }
+  const setRemainingQuantity = (id: string, current_quantity: number, quantity_to_consume: number) => {
+    if (!(id in materials_to_change)) materials_to_change[id] = current_quantity
+    materials_to_change[id] -= quantity_to_consume
+  }
 
-    if (material.family_id !== null) {
-      if (material.rarity === 2) {
-        updateMaterialsToChange(materials_to_change, material_id, new_quantity, forge_quantity, 0)
-      }
-      else if (material.rarity === 3) {
-        let two_stars_material = card_inv.find(material => material.id === family?.two_stars.id)
+  const direct_quantity = Math.min(material.quantity, card_inv_material.necessary_quantity)
+  setRemainingQuantity(material_id, material.quantity, direct_quantity)
 
-        while (true) {
-          if (forge_quantity + card_inv_material.quantity >= card_inv_material.necessary_quantity ||
-              two_stars_material.quantity - 3 <= two_stars_material.necessary_quantity
-            ) {
-            break
-          }
-          forge_quantity += 1
-          two_stars_material.quantity -= 3
-          card_inv_material.forged_quantity += 1
-        }
-        updateMaterialsToChange(materials_to_change, material_id, new_quantity, forge_quantity, 0)
-        updateMaterialsToChange(materials_to_change, two_stars_material.id, 0, forge_quantity, 3)
-      }
-      else if (material.rarity === 4) {
-        let two_stars_material = card_inv.find(material => material.id === family?.two_stars.id)
-        let three_stars_material = card_inv.find(material => material.id === family?.three_stars.id)
+  if (material.family_id === null || material.rarity <= 2) return
 
-        while (true) {
-          if (forge_quantity2 + card_inv_material.quantity >= card_inv_material.necessary_quantity ||
-              two_stars_material.quantity - 9 <= two_stars_material.necessary_quantity
-            ) {
-            break
-          }
-          forge_quantity += 1
-          forge_quantity2 += 1
-          two_stars_material.quantity -= 9
-          card_inv_material.forged_quantity += 1
-        }
-        while (true) {
-          if (forge_quantity3 + card_inv_material.quantity >= card_inv_material.necessary_quantity ||
-              three_stars_material.quantity - 3 <= three_stars_material.necessary_quantity
-            ) {
-            break
-          }
-          forge_quantity += 1
-          forge_quantity3 += 1
-          three_stars_material.quantity -= 3
-          card_inv_material.forged_quantity += 1
-        }
-        updateMaterialsToChange(materials_to_change, material_id, new_quantity, forge_quantity, 0)
-        updateMaterialsToChange(materials_to_change, two_stars_material.id, 0, forge_quantity2, 9)
-        updateMaterialsToChange(materials_to_change, three_stars_material.id, 0, forge_quantity3, 3)
-      }
-      else if (material.rarity === 5) {
-        let two_stars_material = card_inv.find(material => material.id === family?.two_stars.id)
-        let three_stars_material = card_inv.find(material => material.id === family?.three_stars.id)
-        let four_stars_material = card_inv.find(material => material.id === family?.four_stars.id)
+  const family = family_material.find(candidate => candidate.id === material.family_id)
+  if (!family) return
 
-        while (true) {
-          if (forge_quantity2 + card_inv_material.quantity >= card_inv_material.necessary_quantity ||
-              two_stars_material.quantity - 27 < two_stars_material.necessary_quantity
-            ) {
-            break
-          }
-          forge_quantity += 1
-          forge_quantity2 += 1
-          two_stars_material.quantity -= 27
-          card_inv_material.forged_quantity += 1
-        }
-        while (true) {
-          if (forge_quantity3 + card_inv_material.quantity >= card_inv_material.necessary_quantity ||
-              three_stars_material.quantity - 9 < three_stars_material.necessary_quantity
-            ) {
-            break
-          }
-          forge_quantity += 1
-          forge_quantity3 += 1
-          three_stars_material.quantity -= 9
-          card_inv_material.forged_quantity += 1
-        }
-        while (true) {
-          if (forge_quantity4 + card_inv_material.quantity >= card_inv_material.necessary_quantity ||
-              four_stars_material.quantity - 3 < four_stars_material.necessary_quantity
-            ) {
-            break
-          }
-          forge_quantity += 1
-          forge_quantity4 += 1
-          four_stars_material.quantity -= 3
-          card_inv_material.forged_quantity += 1
-        }
-        updateMaterialsToChange(materials_to_change, material_id, new_quantity, forge_quantity, 0)
-        updateMaterialsToChange(materials_to_change, two_stars_material.id, 0, forge_quantity2, 27)
-        updateMaterialsToChange(materials_to_change, three_stars_material.id, 0, forge_quantity3, 9)
-        updateMaterialsToChange(materials_to_change, four_stars_material.id, 0, forge_quantity4, 3)
-      }
-    }
-    else {
-      updateMaterialsToChange(materials_to_change, material_id, new_quantity, 0, 0)
-    }
+  let remaining_to_forge = Math.max(0, card_inv_material.necessary_quantity - material.quantity)
+  if (remaining_to_forge === 0) return
+
+  const family_materials = [family.two_stars, family.three_stars, family.four_stars, family.five_stars]
+  const source_materials = family_materials
+    .filter(candidate => candidate.rarity < material.rarity)
+    .sort((a, b) => b.rarity - a.rarity)
+
+  for (const source of source_materials) {
+    if (remaining_to_forge === 0) break
+
+    const source_card_material = card_inv.find(candidate => candidate.id === source.id)
+    if (!source_card_material) continue
+
+    const source_surplus = Math.max(0, source_card_material.quantity - source_card_material.necessary_quantity)
+    const conversion_rate = 3 ** (material.rarity - source.rarity)
+    const forge_count = Math.min(remaining_to_forge, Math.floor(source_surplus / conversion_rate))
+    if (forge_count === 0) continue
+
+    const consumed_quantity = forge_count * conversion_rate
+    source_card_material.quantity -= consumed_quantity
+    card_inv_material.forged_quantity += forge_count
+    remaining_to_forge -= forge_count
+    setRemainingQuantity(source.id, inv_store.getForgedInvMaterial(source.id)?.quantity ?? source_card_material.quantity + consumed_quantity, consumed_quantity)
   }
 }
