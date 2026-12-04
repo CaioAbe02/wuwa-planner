@@ -51,6 +51,29 @@ export const useMaterialStore = defineStore('material', {
       if (error) throw error
 
       this.ascention_materials = data ?? []
+    },
+    async addAscentionMaterial(material: Omit<IAscentionMaterial, 'id'>, image: Blob) {
+      const imagePath = `${material.name.replaceAll(' ', '_')}.webp`
+      const { error: uploadError } = await supabase.storage
+        .from('materials')
+        .upload(imagePath, image, { contentType: 'image/webp' })
+
+      if (uploadError) throw uploadError
+
+      const { data, error } = await supabase
+        .from('ascention_materials')
+        .insert(material)
+        .select('id,name,rarity')
+        .single()
+
+      if (error || !data) {
+        await supabase.storage.from('materials').remove([imagePath])
+        if (error) throw error
+        throw new Error('O Supabase não retornou o material de ascensão criado.')
+      }
+
+      this.ascention_materials = [...this.ascention_materials, data].sort((a, b) => a.name.localeCompare(b.name))
+      return data
     }
   }
 })

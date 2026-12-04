@@ -13,6 +13,9 @@
     <v-btn to="/admin/families" prepend-icon="mdi-family-tree">
       Famílias
     </v-btn>
+    <v-btn to="/admin/ascention-materials" prepend-icon="mdi-crystal-ball">
+      Ascensão
+    </v-btn>
     <v-spacer />
     <span class="text-body-2 text-medium-emphasis mr-3 d-none d-sm-block">
       {{ authStore.session?.user.email }}

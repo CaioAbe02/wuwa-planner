@@ -40,6 +40,23 @@
           </v-card-actions>
         </v-card>
       </v-col>
+      <v-col cols="12" sm="6" md="4">
+        <v-card class="admin-route-card h-100" to="/admin/ascention-materials" hover>
+          <v-card-item>
+            <template #prepend>
+              <v-avatar color="primary" variant="tonal">
+                <v-icon icon="mdi-crystal-ball" />
+              </v-avatar>
+            </template>
+            <v-card-title>Materiais de ascensão</v-card-title>
+            <v-card-subtitle>Gerenciar os materiais usados nas ascensões.</v-card-subtitle>
+          </v-card-item>
+          <v-card-actions>
+            <v-spacer />
+            <v-icon icon="mdi-arrow-right" />
+          </v-card-actions>
+        </v-card>
+      </v-col>
     </v-row>
   </v-container>
 </template>
