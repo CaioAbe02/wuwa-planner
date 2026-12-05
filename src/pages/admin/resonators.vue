@@ -184,7 +184,7 @@
                 required
               />
               <v-select
-                v-model="element"
+                v-model="selectedElement"
                 :items="elements"
                 label="Elemento"
                 variant="outlined"
@@ -355,7 +355,7 @@ const page = ref(1)
 const itemsPerPage = 10
 const name = ref('')
 const rarity = ref<number | null>(5)
-const element = ref<string | null>(null)
+const selectedElement = ref<Element | null>(null)
 const resonatorAscentionMaterialId = ref('')
 const ascentionMaterialId = ref('')
 const ascentionFamilyId = ref('')
@@ -418,7 +418,7 @@ const missingFields = computed(() => {
   const missing: string[] = []
   if (!name.value.trim()) missing.push('nome')
   if (!rarity.value) missing.push('raridade')
-  if (!element.value) missing.push('elemento')
+  if (!selectedElement.value) missing.push('elemento')
   if (!resonatorAscentionMaterialId.value) missing.push('material de ascensão do Resonator')
   if (!ascentionMaterialId.value) missing.push('material de ascensão')
   if (!ascentionFamilyId.value) missing.push('família de ascensão')
@@ -474,7 +474,7 @@ function setImage(key: ResonatorImageKey, value: File | File[] | null) {
 function resetForm() {
   name.value = ''
   rarity.value = 5
-  element.value = null
+  selectedElement.value = null
   resonatorAscentionMaterialId.value = ''
   ascentionMaterialId.value = ''
   ascentionFamilyId.value = ''
@@ -496,7 +496,7 @@ function closeDialog() {
 }
 
 async function addResonator() {
-  if (missingFields.value.length > 0 || rarity.value === null || !element.value) {
+  if (missingFields.value.length > 0 || rarity.value === null || !selectedElement.value) {
     formError.value = `Preencha os campos obrigatórios: ${missingFields.value.join(', ')}.`
     return
   }
@@ -511,7 +511,7 @@ async function addResonator() {
     await resonatorStore.addResonator({
       name: name.value.trim(),
       rarity: rarity.value,
-      element: element.value,
+      element: selectedElement.value,
       resonator_ascention_material_id: resonatorAscentionMaterialId.value,
       ascention_material_id: ascentionMaterialId.value,
       ascention_family_forgery_material_id: ascentionFamilyId.value,
