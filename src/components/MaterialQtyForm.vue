@@ -17,7 +17,29 @@
             class="centered_input"
             density="compact"
             variant="plain"
-            v-model="material_qty"
+            type="number"
+            step="1"
+            hide-details
+            :model-value="material_qty"
+            @update:model-value="setMaterialQuantity"
+            @focus="selectAll"
+            @click="selectAll"
+          ></v-text-field>
+        </v-sheet>
+        <v-sheet class="rounded-b" width="80px">
+          <v-text-field
+            class="centered_input"
+            density="compact"
+            variant="plain"
+            type="number"
+            step="1"
+            hide-details
+            placeholder="0"
+            aria-label="Adicionar ou remover quantidade"
+            :model-value="material_qty_adjustment"
+            @update:model-value="setMaterialQuantityAdjustment"
+            @focus="selectAll"
+            @click="selectAll"
           ></v-text-field>
         </v-sheet>
       </v-sheet>
@@ -68,11 +90,15 @@ export default defineComponent({
     const inventory_store = useInventoryStore()
     const material = inventory_store.getInvMaterial(props.material_id, props.material_type)
     const material_qty = ref(material.quantity)
+    const base_material_qty = ref(material.quantity)
+    const material_qty_adjustment = ref<number | string>(0)
 
     return {
       inventory_store,
       material,
       material_qty,
+      base_material_qty,
+      material_qty_adjustment,
     }
   },
   methods: {
@@ -84,6 +110,23 @@ export default defineComponent({
     },
     emitUpdates() {
       this.$emit('add_n_updates')
+    },
+    selectAll(event: Event) {
+      (event.target as HTMLInputElement).select?.()
+    },
+    setMaterialQuantity(value: number | string | null) {
+      const quantity = value === null || value === '' ? 0 : Number(value)
+      if (!Number.isFinite(quantity)) return
+
+      this.material_qty = quantity
+      this.material_qty_adjustment = quantity - Number(this.base_material_qty)
+    },
+    setMaterialQuantityAdjustment(value: number | string | null) {
+      this.material_qty_adjustment = value ?? ''
+      const adjustment = Number(value || 0)
+      if (!Number.isFinite(adjustment)) return
+
+      this.material_qty = Number(this.base_material_qty) + adjustment
     },
     submit() {
       let material_to_change: any = {}
@@ -102,5 +145,16 @@ export default defineComponent({
 <style scoped>
 .centered_input >>> input {
   text-align: center;
+}
+
+.centered_input >>> input[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.centered_input >>> input[type='number']::-webkit-inner-spin-button,
+.centered_input >>> input[type='number']::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
 }
 </style>
