@@ -2,6 +2,14 @@ import { defineStore } from 'pinia'
 import IWeapon from '@/interfaces/Weapon/IWeapon'
 import { supabase } from '@/supabase'
 
+export type INewWeapon = {
+  name: string,
+  type: IWeapon['type'],
+  rarity: number,
+  ascention_family_forgery_material_id: string,
+  ascention_family_forgery_material_2_id: string,
+}
+
 export const useWeaponStore = defineStore('weapon_store', {
   state: () => ({
     weapons: [] as IWeapon[]
@@ -45,6 +53,22 @@ export const useWeaponStore = defineStore('weapon_store', {
       if (error) throw error
 
       this.weapons = data ?? []
+    },
+    async addWeapon(weapon: INewWeapon, image: Blob) {
+      const imagePath = `${weapon.name.replaceAll(' ', '_')}.webp`
+      const { error: uploadError } = await supabase.storage
+        .from('weapons')
+        .upload(imagePath, image, { contentType: 'image/webp' })
+
+      if (uploadError) throw uploadError
+
+      const { error } = await supabase.from('weapons').insert(weapon)
+      if (error) {
+        await supabase.storage.from('weapons').remove([imagePath])
+        throw error
+      }
+
+      await this.fetchWeapons()
     }
   }
 })

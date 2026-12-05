@@ -19,6 +19,9 @@
     <v-btn to="/admin/resonators" prepend-icon="mdi-account-group">
       Resonators
     </v-btn>
+    <v-btn to="/admin/weapons" prepend-icon="mdi-sword">
+      Armas
+    </v-btn>
     <v-spacer />
     <span class="text-body-2 text-medium-emphasis mr-3 d-none d-sm-block">
       {{ authStore.session?.user.email }}
